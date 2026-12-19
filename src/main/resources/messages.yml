@@ -1,0 +1,53 @@
+prefix: "&8[&bzSEconomy&8] &7"
+
+no-permission: "{prefix}&cNo tienes permiso para hacer eso."
+only-players: "{prefix}&cSolo los jugadores pueden usar este comando."
+player-offline: "{prefix}&cEse jugador debe estar conectado."
+player-not-found: "{prefix}&cNo se encontró a ese jugador."
+invalid-amount: "{prefix}&cMonto inválido. Usa un número entero positivo."
+unknown-economy: "{prefix}&cEsa economía no está disponible."
+cannot-pay-self: "{prefix}&cNo puedes pagarte a ti mismo."
+
+not-enough: "{prefix}&cNo tienes suficientes {economy}&c."
+target-not-enough: "{prefix}&c{player} no tiene suficientes {economy}&c."
+no-space: "{prefix}&cNo tienes espacio en el inventario."
+target-no-space: "{prefix}&c{player} no tiene espacio en su inventario."
+
+balance-self: "{prefix}&7Tienes &f{amount}{symbol} &7de {economy}&7."
+balance-other: "{prefix}&f{player} &7tiene &f{amount}{symbol} &7de {economy}&7."
+
+pay-sent: "{prefix}&7Le pagaste &f{amount}{symbol} &7de {economy} &7a &f{player}&7."
+pay-received: "{prefix}&f{player} &7te pagó &f{amount}{symbol} &7de {economy}&7."
+
+give-done: "{prefix}&7Le diste &f{amount}{symbol} &7de {economy} &7a &f{player}&7."
+take-done: "{prefix}&7Le quitaste &f{amount}{symbol} &7de {economy} &7a &f{player}&7."
+set-done: "{prefix}&7Ahora &f{player} &7tiene &f{amount}{symbol} &7de {economy}&7."
+give-notify: "{prefix}&7Recibiste &f{amount}{symbol} &7de {economy}&7."
+take-notify: "{prefix}&7Te quitaron &f{amount}{symbol} &7de {economy}&7."
+set-notify: "{prefix}&7Tu cantidad de {economy} &7ahora es &f{amount}{symbol}&7."
+
+top-header: "{prefix}&7Top de {economy}"
+top-line: "&8#{pos} &f{player} &8- &f{amount}{symbol}"
+top-empty: "{prefix}&7Todavía no hay nadie en el top de {economy}&7."
+
+usage: "{prefix}&cUso: &f/{label} &7[balance [jugador] | pay <jugador> <monto> | top]"
+usage-admin: "{prefix}&cUso: &f/{label} <give|take|set> <jugador> <monto>"
+
+reload-done: "{prefix}&aConfiguración recargada correctamente."
+
+antidupe-alert: "&8[&cAntiDupe&8] &7{type}&8: &f{detail}"
+
+placeholder-empty: "---"
+
+help:
+  - "&8&m-----------------&r &bzSEconomy &8&m-----------------"
+  - "&f/zseconomy gui &8- &7Abre el menú de tus economías"
+  - "&f/zseconomy reload &8- &7Recarga las configuraciones"
+  - "&f/<economía> [balance|pay|top] &8- &7Comandos de cada economía"
+help-economies: "&7Economías: &f{list}"
+
+gui-title: "&8Mis Economías"
+gui-item-lore:
+  - ""
+  - "&7Cantidad: &f{amount}{symbol}"
+  - ""
