@@ -9,12 +9,12 @@ softdepend: [PlaceholderAPI]
 commands:
   zseconomy:
     description: Comando principal de zSEconomy
-    aliases: [zse]
+    aliases: [zse, economy]
     usage: /zseconomy help
 
 permissions:
   zseconomy.admin:
-    description: Administrar todas las economias
+    description: Administrar todas las economias y usar el panel de administracion
     default: op
   zseconomy.use:
     description: Usar los comandos de las economias
