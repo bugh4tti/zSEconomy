@@ -9,8 +9,11 @@ settings:
   top-refresh-seconds: 30
   # Cada cuántos minutos se guardan los datos en data/balances.yml
   autosave-minutes: 5
-  # Si otro plugin ya tiene un comando igual (ej: /money), zSEconomy lo reemplaza
+  # Si otro plugin ya tiene un comando igual (ej: /money o /economy), zSEconomy lo reemplaza
   override-conflicting-commands: true
+  # Si cambias el ítem, nombre o lore de una economía desde el GUI, las monedas que ya
+  # tienen los jugadores en el inventario se actualizan solas al nuevo aspecto
+  update-coin-appearance: true
 
 anti-dupe:
   # Activa o desactiva las comprobaciones extra (la firma de las monedas siempre se valida)
@@ -23,7 +26,7 @@ anti-dupe:
   invalid-item-action: REMOVE
   # Bloquear que en creativo se clonen/muevan monedas (bypass: zseconomy.antidupe.bypass)
   block-creative: true
-  # Impide craftear, colocar o consumir ítems que sean monedas
+  # Impide craftear, colocar, consumir o usar (lanzar, etc.) ítems que sean monedas
   protect-coins: true
-  # Registrar give/take/set en anti-dupe.log
+  # Registrar give/take/set y on/off en anti-dupe.log
   log-admin-commands: true
