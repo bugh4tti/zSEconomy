@@ -1,0 +1,113 @@
+# zSEconomy - economías
+#
+# PARA CREAR UNA ECONOMÍA NUEVA: copia un bloque, cambia el identificador y haz /zseconomy reload
+# El identificador solo puede tener minúsculas, números y _ (máximo 24).
+# Se generan solos: comandos (/<id> y sus aliases), permisos (zseconomy.admin.<id>),
+# placeholders (%zseconomy_<id>%), entrada en el GUI y protección AntiDupe.
+#
+# Opcionales por economía: lore, aliases, custom-model-data
+# En lore puedes usar {economy} y {symbol}. Soporta &colores y hex (#RRGGBB).
+
+default-lore:
+  - "&7Moneda física de {economy}"
+  - "&8Auténtica y verificada"
+
+economies:
+  shards:
+    enabled: true
+    display-name: "&dShards"
+    material: AMETHYST_SHARD
+    symbol: "✦"
+    physical: true
+
+  money:
+    enabled: true
+    display-name: "&aDinero"
+    material: EMERALD
+    symbol: "$"
+    physical: true
+    aliases: [dinero]
+
+  esencias:
+    enabled: true
+    display-name: "&6Esencias"
+    material: BLAZE_POWDER
+    symbol: "❖"
+    physical: true
+
+  tokens:
+    enabled: true
+    display-name: "&eTokens"
+    material: SUNFLOWER
+    symbol: "◆"
+    physical: true
+
+  daycoins:
+    enabled: true
+    display-name: "&6Daycoins"
+    material: GOLD_INGOT
+    symbol: "☀"
+    physical: true
+
+  gemas:
+    enabled: true
+    display-name: "&bGemas"
+    material: DIAMOND
+    symbol: "◈"
+    physical: true
+
+  perlas:
+    enabled: true
+    display-name: "&fPerlas"
+    material: NAUTILUS_SHELL
+    symbol: "○"
+    physical: true
+
+  almas:
+    enabled: true
+    display-name: "&3Almas"
+    material: GHAST_TEAR
+    symbol: "☠"
+    physical: true
+
+  nucleos:
+    enabled: true
+    display-name: "&cNúcleos"
+    material: NETHER_STAR
+    symbol: "✹"
+    physical: true
+
+  cristales:
+    enabled: true
+    display-name: "&9Cristales"
+    material: PRISMARINE_CRYSTALS
+    symbol: "❈"
+    physical: true
+
+  astrales:
+    enabled: true
+    display-name: "&5Astrales"
+    material: FIREWORK_STAR
+    symbol: "✧"
+    physical: true
+
+  runas:
+    enabled: true
+    display-name: "&7Runas"
+    material: FLINT
+    symbol: "ᚱ"
+    physical: true
+
+  orbes:
+    enabled: true
+    display-name: "&aOrbes"
+    material: SLIME_BALL
+    symbol: "◉"
+    physical: true
+
+  berries:
+    enabled: true
+    display-name: "&eBerries"
+    material: GOLD_NUGGET
+    symbol: "฿"
+    physical: true
