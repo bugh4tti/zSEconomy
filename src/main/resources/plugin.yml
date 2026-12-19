@@ -1,0 +1,39 @@
+name: zSEconomy
+main: com.zseconomy.ZSEconomy
+version: 1.0.0
+api-version: 1.14
+authors: [Bughatti]
+description: Sistema de multiples economias fisicas con AntiDupe
+softdepend: [PlaceholderAPI]
+
+commands:
+  zseconomy:
+    description: Comando principal de zSEconomy
+    aliases: [zse]
+    usage: /zseconomy help
+
+permissions:
+  zseconomy.admin:
+    description: Administrar todas las economias
+    default: op
+  zseconomy.use:
+    description: Usar los comandos de las economias
+    default: true
+  zseconomy.pay:
+    description: Pagar monedas a otros jugadores
+    default: true
+  zseconomy.balance.others:
+    description: Ver el balance de otros jugadores
+    default: true
+  zseconomy.gui:
+    description: Abrir el menu GUI
+    default: true
+  zseconomy.reload:
+    description: Recargar el plugin
+    default: op
+  zseconomy.antidupe.notify:
+    description: Recibir alertas del AntiDupe
+    default: op
+  zseconomy.antidupe.bypass:
+    description: Ignorar el bloqueo de creativo del AntiDupe
+    default: false
