@@ -18,6 +18,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -197,13 +198,32 @@ public final class EconomyManager {
         }
     }
 
+    /** Mapa interno de comandos. getKnownCommands() no está en la API de 1.16.5, por eso se usa reflexión. */
+    @SuppressWarnings("unchecked")
+    private Map<String, Command> knownCommands(SimpleCommandMap map) {
+        try {
+            Method m = SimpleCommandMap.class.getMethod("getKnownCommands");
+            return (Map<String, Command>) m.invoke(map);
+        } catch (Exception ignored) {
+            // Se intenta con el campo directamente
+        }
+        try {
+            Field f = SimpleCommandMap.class.getDeclaredField("knownCommands");
+            f.setAccessible(true);
+            return (Map<String, Command>) f.get(map);
+        } catch (Exception ex) {
+            plugin.getLogger().severe("No se pudo acceder a los comandos registrados: " + ex.getMessage());
+            return new HashMap<>();
+        }
+    }
+
     private void registerCommands() {
         unregisterCommands();
         SimpleCommandMap map = commandMap();
         if (map == null) {
             return;
         }
-        Map<String, Command> known = map.getKnownCommands();
+        Map<String, Command> known = knownCommands(map);
         boolean override = plugin.getConfig().getBoolean("settings.override-conflicting-commands", true);
 
         for (Economy e : economies.values()) {
@@ -242,7 +262,7 @@ public final class EconomyManager {
                 c.unregister(map);
             }
             final List<Command> mine = new ArrayList<>(registeredCommands);
-            map.getKnownCommands().values().removeIf(mine::contains);
+            knownCommands(map).values().removeIf(mine::contains);
         }
         registeredCommands.clear();
     }
