@@ -3,12 +3,14 @@ package com.zseconomy;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.plugin.PluginManager;
@@ -55,6 +57,7 @@ public final class EconomyManager {
     private final Object fileLock = new Object();
 
     private volatile Map<String, Economy> economies = new LinkedHashMap<>();
+    private volatile Map<String, ItemStack> protos = new HashMap<>();
     private volatile Map<String, List<TopEntry>> tops = new HashMap<>();
 
     private final Map<UUID, Map<String, Long>> balances = new ConcurrentHashMap<>();
@@ -118,7 +121,7 @@ public final class EconomyManager {
                     continue;
                 }
                 String id = key.toLowerCase(Locale.ROOT);
-                if (!id.matches("[a-z0-9_]{1,24}") || id.equals("zseconomy")) {
+                if (!id.matches("[a-z0-9_]{1,24}") || EconomyConfig.reserved(id)) {
                     plugin.getLogger().warning("Identificador de economía inválido: '" + key + "' (se ignora).");
                     continue;
                 }
@@ -151,6 +154,13 @@ public final class EconomyManager {
                         s.getString("symbol", ""), lore, s.getInt("custom-model-data", 0), aliases));
             }
         }
+
+        // Moldes de cada moneda: sirven para actualizar el aspecto de las monedas ya existentes
+        Map<String, ItemStack> protoMap = new HashMap<>();
+        for (Economy e : map.values()) {
+            protoMap.put(e.getId(), plugin.coins().create(e, 1));
+        }
+        protos = protoMap;
         economies = map;
     }
 
@@ -160,12 +170,13 @@ public final class EconomyManager {
             pm.removePermission(p);
         }
         registeredPerms.clear();
-        for (Economy e : economies.values()) {
-            String node = "zseconomy.admin." + e.getId();
+        // Se registran para todas las economías definidas (también las desactivadas)
+        for (String id : plugin.economyConfig().ids()) {
+            String node = "zseconomy.admin." + id;
             if (pm.getPermission(node) != null) {
                 continue;
             }
-            Permission perm = new Permission(node, "Administrar la economía " + e.getId(), PermissionDefault.OP);
+            Permission perm = new Permission(node, "Administrar la economía " + id, PermissionDefault.OP);
             pm.addPermission(perm);
             registeredPerms.add(perm);
         }
@@ -210,6 +221,17 @@ public final class EconomyManager {
             EconomyCommand cmd = new EconomyCommand(plugin, e);
             map.register("zseconomy", cmd);
             registeredCommands.add(cmd);
+        }
+
+        // /economy <on|off> <economía>: se reclama el alias aunque otro plugin (ej: Essentials) lo tenga
+        if (override) {
+            PluginCommand main = plugin.getCommand("zseconomy");
+            if (main != null && known.get("economy") != main) {
+                if (known.get("economy") != null) {
+                    plugin.getLogger().warning("El comando /economy de otro plugin fue reemplazado por zSEconomy.");
+                }
+                known.put("economy", main);
+            }
         }
     }
 
@@ -341,13 +363,28 @@ public final class EconomyManager {
 
     public void refresh(Player p) {
         Map<String, Economy> eco = economies;
+        Map<String, ItemStack> protoMap = protos;
+        boolean upgrade = plugin.getConfig().getBoolean("settings.update-coin-appearance", true);
+        PlayerInventory inv = p.getInventory();
+        ItemStack[] contents = inv.getContents();
+
         Map<String, Long> counts = new HashMap<>();
-        for (ItemStack it : p.getInventory().getContents()) {
+        for (int i = 0; i < contents.length; i++) {
+            ItemStack it = contents[i];
             String id = plugin.coins().idOf(it);
-            if (id != null && eco.containsKey(id)) {
-                counts.merge(id, (long) it.getAmount(), Long::sum);
+            if (id == null || !eco.containsKey(id)) {
+                continue;
             }
+            int amount = it.getAmount();
+            if (upgrade) {
+                ItemStack proto = protoMap.get(id);
+                if (proto != null && !it.isSimilar(proto)) {
+                    upgradeStack(p, inv, i, amount, proto);
+                }
+            }
+            counts.merge(id, (long) amount, Long::sum);
         }
+
         UUID uuid = p.getUniqueId();
         Map<String, Long> store = balances.computeIfAbsent(uuid, k -> new ConcurrentHashMap<>());
         boolean changed = !p.getName().equals(names.put(uuid, p.getName()));
@@ -363,6 +400,23 @@ public final class EconomyManager {
             EconomyGui gui = openGuis.get(uuid);
             if (gui != null) {
                 gui.fill(p);
+            }
+        }
+    }
+
+    /** Reemplaza una pila de monedas por el aspecto actual de la economía, conservando la cantidad exacta. */
+    private void upgradeStack(Player p, PlayerInventory inv, int slot, int amount, ItemStack proto) {
+        int max = proto.getMaxStackSize();
+        int first = Math.min(amount, max);
+        ItemStack fresh = proto.clone();
+        fresh.setAmount(first);
+        inv.setItem(slot, fresh);
+        int left = amount - first;
+        if (left > 0) {
+            ItemStack rest = proto.clone();
+            rest.setAmount(left);
+            for (ItemStack o : inv.addItem(rest).values()) {
+                p.getWorld().dropItemNaturally(p.getLocation(), o);
             }
         }
     }
@@ -558,6 +612,10 @@ public final class EconomyManager {
         EconomyGui gui = new EconomyGui(plugin, p);
         p.openInventory(gui.getInventory());
         openGuis.put(p.getUniqueId(), gui);
+    }
+
+    public EconomyGui gui(Player p) {
+        return openGuis.get(p.getUniqueId());
     }
 
     public boolean isGui(Player p, Inventory inv) {
