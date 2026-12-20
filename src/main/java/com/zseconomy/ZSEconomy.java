@@ -13,7 +13,9 @@ public final class ZSEconomy extends JavaPlugin {
     private Messages messages;
     private AntiDupe antiDupe;
     private CoinManager coins;
+    private EconomyConfig economyConfig;
     private EconomyManager manager;
+    private AdminGui adminGui;
 
     public static ZSEconomy getInstance() {
         return instance;
@@ -31,11 +33,14 @@ public final class ZSEconomy extends JavaPlugin {
         messages = new Messages(this);
         antiDupe = new AntiDupe(this);
         coins = new CoinManager(this);
+        economyConfig = new EconomyConfig(this);
         manager = new EconomyManager(this);
+        adminGui = new AdminGui(this);
         manager.load();
         antiDupe.checkJournal();
 
         Bukkit.getPluginManager().registerEvents(new EconomyListener(this), this);
+        Bukkit.getPluginManager().registerEvents(new AdminListener(this), this);
 
         PluginCommand main = getCommand("zseconomy");
         if (main != null) {
@@ -83,7 +88,15 @@ public final class ZSEconomy extends JavaPlugin {
         return coins;
     }
 
+    public EconomyConfig economyConfig() {
+        return economyConfig;
+    }
+
     public EconomyManager manager() {
         return manager;
+    }
+
+    public AdminGui adminGui() {
+        return adminGui;
     }
 }
