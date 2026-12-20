@@ -1,6 +1,7 @@
 package com.zseconomy;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -16,19 +17,32 @@ public final class EconomyGui implements InventoryHolder {
     public EconomyGui(ZSEconomy plugin, Player p) {
         this.plugin = plugin;
         int n = plugin.manager().all().size();
-        int size = Math.max(9, Math.min(54, ((n + 8) / 9) * 9));
+        // El último slot queda reservado para el botón de administración
+        int size = Math.max(9, Math.min(54, ((n + 9) / 9) * 9));
         this.inventory = Bukkit.createInventory(this, size, plugin.messages().get("gui-title"));
         fill(p);
     }
 
+    /** Slot del botón "Panel de administración" (solo se muestra a quien tiene zseconomy.admin). */
+    public int adminSlot() {
+        return inventory.getSize() - 1;
+    }
+
     public void fill(Player p) {
         EconomyManager mgr = plugin.manager();
+        int limit = adminSlot();
+        for (int i = 0; i < inventory.getSize(); i++) {
+            inventory.setItem(i, null);
+        }
         int slot = 0;
         for (Economy e : mgr.all()) {
-            if (slot >= inventory.getSize()) {
+            if (slot >= limit) {
                 break;
             }
             inventory.setItem(slot++, icon(e, mgr.balance(p.getUniqueId(), e)));
+        }
+        if (p.hasPermission("zseconomy.admin")) {
+            inventory.setItem(limit, adminIcon());
         }
     }
 
@@ -40,6 +54,16 @@ public final class EconomyGui implements InventoryHolder {
                 "economy", e.getDisplayName(),
                 "symbol", e.getSymbol(),
                 "amount", Messages.num(amount)));
+        meta.addItemFlags(ItemFlag.values());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private ItemStack adminIcon() {
+        ItemStack item = new ItemStack(Material.COMMAND_BLOCK);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(plugin.messages().get("gui-admin-name"));
+        meta.setLore(plugin.messages().list("gui-admin-lore"));
         meta.addItemFlags(ItemFlag.values());
         item.setItemMeta(meta);
         return item;
